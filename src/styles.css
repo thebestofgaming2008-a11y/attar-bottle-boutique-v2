@@ -811,6 +811,32 @@
 :root:has(.store-motion[data-announcement="true"]) {
   --announcement-height: 36px;
 }
+/* Floating on arrival; an opaque surface keeps artwork from showing through
+   the logo while scrolling. No backdrop blur or colour inversion once solid. */
+.store-site-header {
+  top: 16px;
+  padding-block: 0;
+  background-color: transparent;
+  mix-blend-mode: difference;
+  transition: background-color 180ms ease, top 180ms ease, padding 180ms ease;
+}
+@media (min-width: 640px) {
+  .store-site-header {
+    top: 24px;
+  }
+}
+.store-site-header[data-solid="true"] {
+  top: 0;
+  padding-block: 6px;
+  background-color: #080808;
+  mix-blend-mode: normal;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-site-header {
+    transition: none;
+  }
+}
 .store-viewport-overlay {
   top: var(--announcement-height, 0px);
 }

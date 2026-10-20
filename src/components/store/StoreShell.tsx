@@ -159,9 +159,8 @@ function SiteHeader() {
       <header
         style={{ marginTop: "var(--announcement-height, 0px)" }}
         data-scrolled={scrolled || undefined}
-        className={`pointer-events-none fixed inset-x-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center px-4 text-white mix-blend-difference transition-[top,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:px-6 ${
-          scrolled ? "top-2" : "top-4 sm:top-6"
-        }`}
+        data-solid={scrolled || menuOpen || undefined}
+        className="store-site-header pointer-events-none fixed inset-x-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center px-4 text-white sm:px-6"
       >
         <button
           type="button"
