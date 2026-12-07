@@ -7,6 +7,13 @@ const shell = readFileSync(
 );
 const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 
+test("homepage never hides either bar while other routes keep the scroll behaviour", () => {
+  expect(shell).toContain('state.location.pathname === "/"');
+  expect(shell).toContain(
+    '!isHomepage && headerHidden && !menuOpen && !cart.open ? "true" : undefined',
+  );
+});
+
 test("scrolling and the open menu both activate the solid header", () => {
   expect(shell).toContain("setScrolled(window.scrollY > 18)");
   expect(shell).toContain("data-solid={scrolled || menuOpen || undefined}");

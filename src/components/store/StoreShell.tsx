@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { AnnouncementBanner } from "./AnnouncementBanner";
@@ -28,6 +28,7 @@ const CURRENCY_NAMES: Record<string, string> = {
 };
 
 export function StoreShell({ children }: { children: ReactNode }) {
+  const isHomepage = useRouterState({ select: (state) => state.location.pathname === "/" });
   const cart = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
@@ -103,7 +104,9 @@ export function StoreShell({ children }: { children: ReactNode }) {
     <div
       ref={rootRef}
       data-announcement={hasBanner ? "true" : undefined}
-      data-header-hidden={headerHidden && !menuOpen && !cart.open ? "true" : undefined}
+      data-header-hidden={
+        !isHomepage && headerHidden && !menuOpen && !cart.open ? "true" : undefined
+      }
       className="store-motion min-h-screen bg-background text-foreground"
       style={
         {
