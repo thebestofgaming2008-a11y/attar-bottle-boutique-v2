@@ -9,6 +9,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { CartDrawer } from "./CartDrawer";
 import { useCart } from "./CartContext";
 import { Wordmark } from "./Wordmark";
+import { nextHeaderScroll } from "@/lib/headerScroll";
 
 const CURRENCY_NAMES: Record<string, string> = {
   INR: "Indian rupee",
@@ -27,6 +28,9 @@ const CURRENCY_NAMES: Record<string, string> = {
 };
 
 export function StoreShell({ children }: { children: ReactNode }) {
+  const cart = useCart();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const offers = useQuery(api.promotions.publicConfig);
   const hasBanner = Boolean(
     offers?.banner_active && offers.banner_messages.some((message) => message.trim()),
@@ -99,34 +103,51 @@ export function StoreShell({ children }: { children: ReactNode }) {
     <div
       ref={rootRef}
       data-announcement={hasBanner ? "true" : undefined}
+      data-header-hidden={headerHidden && !menuOpen && !cart.open ? "true" : undefined}
       className="store-motion min-h-screen bg-background text-foreground"
       style={
         {
-          "--announcement-height": hasBanner ? "36px" : "0px",
-          paddingTop: hasBanner ? 36 : 0,
+          "--announcement-height": hasBanner ? "var(--announcement-size, 36px)" : "0px",
+          paddingTop: "var(--announcement-height)",
         } as React.CSSProperties
       }
     >
       <AnnouncementBanner />
-      <SiteHeader />
+      <SiteHeader
+        menuOpen={menuOpen}
+        setMenuOpen={setMenuOpen}
+        onScrollHiddenChange={setHeaderHidden}
+      />
       <div className="page-enter">{children}</div>
       <CartDrawer />
     </div>
   );
 }
 
-function SiteHeader() {
+function SiteHeader({
+  menuOpen,
+  setMenuOpen,
+  onScrollHiddenChange,
+}: {
+  menuOpen: boolean;
+  setMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onScrollHiddenChange: (hidden: boolean) => void;
+}) {
   const cart = useCart();
   const { currency, currencies, rateSource, setCurrency } = useCurrency();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     let frame = 0;
+    let scrollState = { anchor: Math.max(0, window.scrollY), hidden: false };
     const update = () => {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         setScrolled(window.scrollY > 18);
+        const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const y = Math.max(0, Math.min(window.scrollY, maxY));
+        scrollState = nextHeaderScroll(y, scrollState.anchor, scrollState.hidden);
+        onScrollHiddenChange(scrollState.hidden);
         frame = 0;
       });
     };
@@ -136,7 +157,7 @@ function SiteHeader() {
       window.removeEventListener("scroll", update);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [onScrollHiddenChange]);
 
   useEffect(() => {
     if (!menuOpen) return;

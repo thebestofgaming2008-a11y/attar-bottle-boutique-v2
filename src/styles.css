@@ -840,6 +840,31 @@
 .store-viewport-overlay {
   top: var(--announcement-height, 0px);
 }
+/* Mobile comparison: compact chrome, hidden together without moving page content. */
+@media (max-width: 639px) {
+  .store-motion { --announcement-size: 28px; }
+  :root:has(.store-motion[data-announcement="true"]) { --announcement-height: 28px; }
+  .store-motion .announcement-bar { height: 28px; transition: transform 200ms ease; }
+  .store-motion .announcement-track { font-size: 10px; }
+  .store-site-header,
+  .store-site-header[data-solid="true"] {
+    height: 52px;
+    padding-block: 0;
+    transition: transform 200ms ease, background-color 180ms ease, top 180ms ease;
+  }
+  .store-site-header a[aria-label="BADR home"] { padding-block: 4px; }
+  .store-site-header img { width: 40px; }
+  .store-motion[data-header-hidden="true"]:not(:has(.store-site-header :focus-visible, .announcement-bar:focus-visible)) .store-site-header {
+    transform: translateY(calc(-100% - var(--announcement-height, 0px) - 24px));
+    pointer-events: none;
+  }
+  .store-motion[data-header-hidden="true"]:not(:has(.store-site-header :focus-visible, .announcement-bar:focus-visible)) .announcement-bar {
+    transform: translateY(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-motion .store-site-header, .store-motion .announcement-bar { transition: none; }
+}
 :root:has(.store-motion[data-announcement="true"]) .store-centered-dialog {
   top: calc(50% + var(--announcement-height, 0px) / 2);
   max-height: min(90dvh, calc(100dvh - var(--announcement-height, 0px) - 24px));
